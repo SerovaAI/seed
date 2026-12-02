@@ -120,6 +120,9 @@ candidates:
 - Disagreements from Step 1 where the difference changes what the seed says. Skip ones where
   the code is clearly current, and unexplained reversals that don't affect the rebuild.
 - Whether a borderline part is core or incidental, when the evidence is split.
+- **Whether the rebuild will replace a running instance**: the author's own, or one the
+  receiver inherits along with its data. If it will, settings names and stored data stop
+  being incidental (see Step 3).
 - **How much to disclose**, when the project has valuable data, prompts or tuning. Offer
   levels, e.g. principles only / principles + a small real sample, with tuning as ranges /
   the full dataset and exact values. Secrets and personal data are always withheld; don't
@@ -147,7 +150,7 @@ thing"?* When the evidence is thin, make your best call, mark it `(inferred)`, a
 the review list — don't interrupt the author for each one. Over-committing anchors the
 receiver to your stack; under-committing lets the rebuild drift.
 
-Two places the piles blur in practice:
+Three places the piles blur in practice:
 
 - **Constants.** A cap, timeout, window, weight or threshold is a commitment only when a
   test, doc or history records *why* it has that value (a safety property, a reversal). A
@@ -159,6 +162,9 @@ Two places the piles blur in practice:
   them everywhere — commitments, examples, vectors, adapter ops — or keep them everywhere
   and list them as disclosed in the review. Never say "rename to your own" in a commitment
   and then assert the literal in a vector.
+- **Settings names and stored data.** Usually incidental. When the rebuild will replace a
+  running instance, they are what makes the swap possible: commit to the names and the
+  data format, or say in the seed how existing configuration and data are carried over.
 
 ## Step 4 — Write the seed
 
