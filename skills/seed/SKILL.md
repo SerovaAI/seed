@@ -294,7 +294,8 @@ same one; have them put shared sections as fragments in a scratch directory; the
 file it reports writing actually exists at the expected path** and is non-empty. Give
 subagents absolute paths; relative ones can land in the wrong directory, including the
 author's repo. If a file is missing, look for it elsewhere (and move it out of any repo),
-or write it yourself from the evidence.
+or write it yourself from the evidence. Some agents refuse file writes from subagents; have
+those return the content as text and write the file yourself.
 
 ## Step 5 — Self-check
 
@@ -361,6 +362,11 @@ Before calling the seed done, check it for leakage and show the author what it r
 - Flag any passage that is code or a prompt in disguise (long verbatim strings, step-by-step
   mirroring of a specific function).
 - Confirm nothing from the Private pile appears.
+- Scan for wording left over from how the seed was put together: references to fragments,
+  drafts, other writers or scratch files. The receiver sees one folder.
+- Check that no vector or example asserts a literal the prose calls the receiver's to
+  choose (a marker text, a setting name inside a message). Otherwise the builder finds the
+  checks demanding what the commitments call free.
 - **Verify the review's own claims the same way.** Every "withheld" or "described by role
   only" statement in the disclosure table is a claim about the seed; grep for each name
   (vendors, hostnames, people, places) before writing it down. A vocabulary that names a
