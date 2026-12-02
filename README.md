@@ -116,10 +116,11 @@ The README tells the agent to:
 - build in stages, running `checks/` after each one;
 - never look for the original.
 
-Checking a build works the same way for every seed. The agent writes a small **adapter** —
-glue around its own code that reads one test case as JSON on stdin and writes the result on
-stdout, described in `checks/ADAPTER.md` — and runs
-`python3 checks/run.py --adapter "<your command>"`. Ops it hasn't built yet are skipped, not
+Checking a build works the same way for every seed. The agent writes a small **adapter**,
+described in `checks/ADAPTER.md`, and runs `python3 checks/run.py --adapter "<your command>"`.
+For a simple project the adapter reads one test case as JSON on stdin and writes the result
+on stdout. For a service it starts the build, and the runner drives it through its own
+interface with multi-step scenarios. Ops it hasn't built yet are skipped, not
 failed. Two parts of `checks/` aren't automated: `quality.md` is a rubric for a person or a
 model to grade real output against, and `CHECKLIST.md` is ticked by hand against the running
 build. A pass means the build hasn't deviated on anything the checks can see; it doesn't mean

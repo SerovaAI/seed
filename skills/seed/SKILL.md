@@ -250,8 +250,20 @@ Make the examples checkable against *any* build:
 - `checks/vectors.json` — deterministic cases asserting properties, not exact output where
   exact output is incidental (e.g. "contains X", "state is Y", "rejects"), so they survive a
   different implementation.
-- `checks/ADAPTER.md` — the one contract a build implements to be checked: a command that
-  takes a case as JSON on stdin and writes the result as JSON on stdout.
+- `checks/ADAPTER.md` — the one contract a build implements to be checked. Pick the shape
+  that fits the project:
+  - **One-shot behaviour** (a function, a transform, a generator): a command that takes a
+    case as JSON on stdin and writes the result as JSON on stdout.
+  - **Behaviour that lives in sequences** (a service, a queue, a daemon): a call left
+    waiting while another arrives, a limit that applies over time, state that must survive
+    a restart. One case in, one result out can't express these. Here the adapter only
+    starts the build in a safe local configuration, says how to reach it, and answers a few
+    control messages (restart, an injected outside event). The runner then drives the
+    build's own committed interface with multi-step scenarios: ordered steps, calls left
+    running and joined later, values saved from one response and used in the next.
+
+  Say in `ADAPTER.md` which commitments the adapter can't reach (start-up validation,
+  retention, log lines). Give each one a control message, or mark it `(unchecked)`.
 - `checks/run.py` (or `.sh`) — a small, dependency-light runner: `run.py --adapter "<cmd>"`.
 - `checks/quality.md` — for judgment-heavy areas: a rubric plus labelled good and bad
   examples, meant to be graded by a person or a model.
