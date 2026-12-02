@@ -237,6 +237,7 @@ Concrete cases, derived from real behaviour:
 - Prefer translating existing tests into neutral input → expected-outcome form.
 - Where safe, **run the original** to record outputs (read-only operations, fixtures,
   sandboxed temp dirs — never against the author's real accounts or data without asking).
+  Isolate it first, as Step 5 describes.
 - Include edge cases and failure cases, not only happy paths.
 - For interactive or agentic behaviour, include short traces: situation → what it did →
   why that was right.
@@ -299,6 +300,14 @@ or write it yourself from the evidence.
    diff `git status` again: the only change in the author's repo must be `seed/`.
    Installing or building to make the adapter run can rewrite lockfiles or workspace config —
    revert anything else that changed and mention it in the review.
+
+   **Isolate the original before you run any of it.** First find out how it locates
+   credentials and endpoints: environment variables, config files in the home directory,
+   defaults built into a CLI. A tool that falls back to a config file reaches the author's
+   live system the moment its variables are unset. Run it with an empty temporary home
+   directory, only the environment variables you set, and loopback addresses. Have the
+   adapter compose the parts it needs around test doubles; never start the production
+   entry point.
 2. **Triage every failure**. It is one of three things:
    - **The seed is wrong** (usually a rule taken from stale docs) → fix the seed.
    - **An accepted exception** → record it as an explicit, reasoned waiver, never a silent skip.
