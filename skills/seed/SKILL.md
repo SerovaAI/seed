@@ -212,6 +212,20 @@ seed/
     checks/        runnable or gradeable checks against any build
 ```
 
+### Keep it smaller than the code
+
+A seed larger than its source has stopped being the smaller thing to hand over. In one trial
+a seed written with no size limit came out larger than the code and tests it described.
+In the next, per-file word budgets cut the prose to about a third of that, for a slightly
+larger codebase; the scenarios then made up most of the seed's size.
+
+- Before writing, set a word budget for each prose file and a count for the scenarios, and
+  hold to them.
+- State each rule once. Prefer a table to a paragraph.
+- Give a constant once, as a default, not in every sentence that uses it.
+- Write scenarios for what the original's tests assert and for the behaviour most likely to
+  be rebuilt wrong. One scenario per rule is enough; don't enumerate every input.
+
 ### `README.md`
 
 - **Open with the framing**, one or two lines for the receiver: this is a seed, not a
@@ -411,6 +425,8 @@ author reads it before anything is published. It covers:
 - Commitments marked `(inferred)` that the author should confirm, and the docs-vs-code
   disagreements where the seed followed the code.
 - Commitments marked `(unchecked)`, with a count. The self-check says nothing about these.
+- The seed's size beside the size of the source and tests it describes, prose and checks
+  separately, and what is driving it.
 - Self-check results, waivers, and known gaps (say plainly if the blind regrow wasn't run:
   the self-check shows the seed is *consistent* with the original, not that it's *enough*
   to build from).
