@@ -66,9 +66,13 @@ Build understanding from, in rough order of value:
 - Build and deploy config — reveals the shell around the core (mobile wrapper, server,
   CLI) and what's incidental.
 
-For anything larger than a few thousand lines, if your agent can run subagents or parallel
-tasks, fan out read-only ones by area (otherwise work through the areas in turn), and
-have them report conclusions with `file:line` evidence, not file dumps. A split that works:
+Read the project yourself unless it is too large to read in one pass. Subagents multiply the
+cost: each re-reads what it needs, and you then have to check its report against the source.
+In one trial, five readers and three writers on a service of about 6,000 lines used well
+over a million tokens. For a project that does need them, tell the author first how many
+you plan to start and roughly what that costs, and get a yes. Then fan out read-only ones by
+area and have them report conclusions with `file:line` evidence, not file dumps. The same
+areas work as a reading order when you go through the project alone:
 
 - **Core rules** — the runtime behaviour, state model, invariants, and examples from tests.
 - **Data and quality** — the content or data model, pipelines, and what makes output good
@@ -287,8 +291,9 @@ Keep checks honest: *a failure is a real deviation; a pass is necessary, not suf
 
 ### Writing with subagents
 
-If your agent supports subagents, for a large seed split the writing by area (e.g. core rules + their checks; data + quality
-+ its checker). Give each subagent exact ownership of specific files, so no two write the
+Write the seed yourself by default; the rule from Step 1 applies here too, including asking
+the author first. For a seed too large for one writer, split the writing by area (e.g. core
+rules + their checks; data + quality + its checker). Give each subagent exact ownership of specific files, so no two write the
 same one; have them put shared sections as fragments in a scratch directory; then assemble
 `COMMITMENTS.md` and `ADAPTER.md` yourself. **After each subagent returns, verify that every
 file it reports writing actually exists at the expected path** and is non-empty. Give
