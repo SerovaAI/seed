@@ -199,7 +199,9 @@ seed/
 - **Build instructions for the receiving agent** — e.g.:
   *"Read this whole folder. Ask the profile questions. Build in the stages below, running
   `checks/` after each. Do not search for or copy any existing implementation."*
-  Give 3–6 stages, core first, each ending with which checks should pass.
+  Give 3–6 stages, core first, each ending with which checks should pass. Also tell the
+  agent to keep a **gap log** while it builds: every place the seed was silent, ambiguous
+  or contradicted itself, what it decided, and how confident it is. Ask for the log back.
 - **How to check your build** — the receiver has never seen `checks/` before, so say how it
   works in a few lines: write the adapter described in `checks/ADAPTER.md` (glue around your
   own code, ~200 lines, implement ops as the stages that need them land); run
@@ -312,6 +314,10 @@ or write it yourself from the evidence.
    builds the core stages in a different stack. Run the checks on it. Then look for gaps:
    anything where the rebuild passes the checks but behaves differently from the original
    is a missing commitment or example — add it and note what changed.
+
+**When a gap log comes back**, from the blind regrow or from a real receiver, treat it as the
+seed's bug list. Test each low-confidence guess against the original, then amend the seed:
+a commitment, an example, a check, or a plain "yours to choose".
 
 ## Step 6 — Disclosure review
 
