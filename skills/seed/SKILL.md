@@ -120,6 +120,9 @@ candidates:
 - Disagreements from Step 1 where the difference changes what the seed says. Skip ones where
   the code is clearly current, and unexplained reversals that don't affect the rebuild.
 - Whether a borderline part is core or incidental, when the evidence is split.
+- **Whether the rebuild will replace a running instance**: the author's own, or one the
+  receiver inherits along with its data. If it will, settings names and stored data stop
+  being incidental (see Step 3).
 - **How much to disclose**, when the project has valuable data, prompts or tuning. Offer
   levels, e.g. principles only / principles + a small real sample, with tuning as ranges /
   the full dataset and exact values. Secrets and personal data are always withheld; don't
@@ -147,7 +150,7 @@ thing"?* When the evidence is thin, make your best call, mark it `(inferred)`, a
 the review list — don't interrupt the author for each one. Over-committing anchors the
 receiver to your stack; under-committing lets the rebuild drift.
 
-Two places the piles blur in practice:
+Three places the piles blur in practice:
 
 - **Constants.** A cap, timeout, window, weight or threshold is a commitment only when a
   test, doc or history records *why* it has that value (a safety property, a reversal). A
@@ -159,6 +162,9 @@ Two places the piles blur in practice:
   them everywhere — commitments, examples, vectors, adapter ops — or keep them everywhere
   and list them as disclosed in the review. Never say "rename to your own" in a commitment
   and then assert the literal in a vector.
+- **Settings names and stored data.** Usually incidental. When the rebuild will replace a
+  running instance, they are what makes the swap possible: commit to the names and the
+  data format, or say in the seed how existing configuration and data are carried over.
 
 ## Step 4 — Write the seed
 
@@ -199,7 +205,9 @@ seed/
 - **Build instructions for the receiving agent** — e.g.:
   *"Read this whole folder. Ask the profile questions. Build in the stages below, running
   `checks/` after each. Do not search for or copy any existing implementation."*
-  Give 3–6 stages, core first, each ending with which checks should pass.
+  Give 3–6 stages, core first, each ending with which checks should pass. Also tell the
+  agent to keep a **gap log** while it builds: every place the seed was silent, ambiguous
+  or contradicted itself, what it decided, and how confident it is. Ask for the log back.
 - **How to check your build** — the receiver has never seen `checks/` before, so say how it
   works in a few lines: write the adapter described in `checks/ADAPTER.md` (glue around your
   own code, ~200 lines, implement ops as the stages that need them land); run
@@ -219,6 +227,10 @@ seed/
 - **Must-never** list, each with a one-line reason.
 - Tag each commitment with its source (`test`, `code`, `docs`, `history`, `author`) and
   mark any you inferred without direct evidence as `(inferred)`.
+- Name the checks that assert each commitment, by id. A check proves one point of a
+  sentence, not its whole extent. Where a commitment says more than its checks assert, or
+  has no check at all, mark that part `(unchecked)`. Unchecked sentences are where a seed
+  is most often wrong about its own original, so keep them few.
 - Where the author withheld exact tuning, state it as a range or a relationship ("rises
   from about 5% at the easiest to about 30% at the hardest"), not as the exact value.
 - No paths, file names or function names from the original: the receiver never sees the
@@ -231,6 +243,7 @@ Concrete cases, derived from real behaviour:
 - Prefer translating existing tests into neutral input → expected-outcome form.
 - Where safe, **run the original** to record outputs (read-only operations, fixtures,
   sandboxed temp dirs — never against the author's real accounts or data without asking).
+  Isolate it first, as Step 5 describes.
 - Include edge cases and failure cases, not only happy paths.
 - For interactive or agentic behaviour, include short traces: situation → what it did →
   why that was right.
@@ -246,8 +259,20 @@ Make the examples checkable against *any* build:
 - `checks/vectors.json` — deterministic cases asserting properties, not exact output where
   exact output is incidental (e.g. "contains X", "state is Y", "rejects"), so they survive a
   different implementation.
-- `checks/ADAPTER.md` — the one contract a build implements to be checked: a command that
-  takes a case as JSON on stdin and writes the result as JSON on stdout.
+- `checks/ADAPTER.md` — the one contract a build implements to be checked. Pick the shape
+  that fits the project:
+  - **One-shot behaviour** (a function, a transform, a generator): a command that takes a
+    case as JSON on stdin and writes the result as JSON on stdout.
+  - **Behaviour that lives in sequences** (a service, a queue, a daemon): a call left
+    waiting while another arrives, a limit that applies over time, state that must survive
+    a restart. One case in, one result out can't express these. Here the adapter only
+    starts the build in a safe local configuration, says how to reach it, and answers a few
+    control messages (restart, an injected outside event). The runner then drives the
+    build's own committed interface with multi-step scenarios: ordered steps, calls left
+    running and joined later, values saved from one response and used in the next.
+
+  Say in `ADAPTER.md` which commitments the adapter can't reach (start-up validation,
+  retention, log lines). Give each one a control message, or mark it `(unchecked)`.
 - `checks/run.py` (or `.sh`) — a small, dependency-light runner: `run.py --adapter "<cmd>"`.
 - `checks/quality.md` — for judgment-heavy areas: a rubric plus labelled good and bad
   examples, meant to be graded by a person or a model.
@@ -269,7 +294,8 @@ same one; have them put shared sections as fragments in a scratch directory; the
 file it reports writing actually exists at the expected path** and is non-empty. Give
 subagents absolute paths; relative ones can land in the wrong directory, including the
 author's repo. If a file is missing, look for it elsewhere (and move it out of any repo),
-or write it yourself from the evidence.
+or write it yourself from the evidence. Some agents refuse file writes from subagents; have
+those return the content as text and write the file yourself.
 
 ## Step 5 — Self-check
 
@@ -281,6 +307,14 @@ or write it yourself from the evidence.
    diff `git status` again: the only change in the author's repo must be `seed/`.
    Installing or building to make the adapter run can rewrite lockfiles or workspace config —
    revert anything else that changed and mention it in the review.
+
+   **Isolate the original before you run any of it.** First find out how it locates
+   credentials and endpoints: environment variables, config files in the home directory,
+   defaults built into a CLI. A tool that falls back to a config file reaches the author's
+   live system the moment its variables are unset. Run it with an empty temporary home
+   directory, only the environment variables you set, and loopback addresses. Have the
+   adapter compose the parts it needs around test doubles; never start the production
+   entry point.
 2. **Triage every failure**. It is one of three things:
    - **The seed is wrong** (usually a rule taken from stale docs) → fix the seed.
    - **An accepted exception** → record it as an explicit, reasoned waiver, never a silent skip.
@@ -293,9 +327,31 @@ or write it yourself from the evidence.
 4. **Optional blind regrow** (offer it; it costs time and tokens; needs subagent support, or
    a separate fresh agent session): start a fresh agent that
    may read *only* a copy of `seed/publish/` in an empty directory, has no web access to the original, and
-   builds the core stages in a different stack. Run the checks on it. Then look for gaps:
-   anything where the rebuild passes the checks but behaves differently from the original
-   is a missing commitment or example — add it and note what changed.
+   builds the core stages in a different stack. A builder running a different model from
+   the one that wrote the seed is the stronger test. Keep the copy it saw, its brief and
+   the original's commit: you will edit the seed afterwards, and without them nobody can
+   re-read the run.
+
+   Run the checks on the rebuild. A pass shows little, because the builder had the checks
+   while it built. To find the gaps, compare the rebuild with the original on probes the
+   seed didn't write:
+   - A second fresh agent writes the probes from the original's code and tests: inputs
+     only, no expected values. Of the seed it may read the check format and the adapter
+     contract, nothing else, and it invents its own fixture names. Ask for probes of
+     behaviour no test covers as well as replays of the tests.
+   - Write down what the comparison ignores (ids, timestamps, wording) before you run it.
+     Run every probe against the original twice and drop any that disagree with
+     themselves. Then run them against the original and the rebuild.
+   - Each difference is one of three things. **The seed said something untrue** → fix it.
+     **The seed was silent** → add a commitment, an example or a check, or say it's the
+     builder's choice. **The seed was right and the rebuild wrong** → add the check that
+     would have caught it.
+   - Report the probes of untested behaviour on their own. Replays of the original's
+     tests agree almost by construction when the seed's checks came from the same tests.
+
+**When a gap log comes back**, from the blind regrow or from a real receiver, treat it as the
+seed's bug list. Test each low-confidence guess against the original, then amend the seed:
+a commitment, an example, a check, or a plain "yours to choose".
 
 ## Step 6 — Disclosure review
 
@@ -306,6 +362,11 @@ Before calling the seed done, check it for leakage and show the author what it r
 - Flag any passage that is code or a prompt in disguise (long verbatim strings, step-by-step
   mirroring of a specific function).
 - Confirm nothing from the Private pile appears.
+- Scan for wording left over from how the seed was put together: references to fragments,
+  drafts, other writers or scratch files. The receiver sees one folder.
+- Check that no vector or example asserts a literal the prose calls the receiver's to
+  choose (a marker text, a setting name inside a message). Otherwise the builder finds the
+  checks demanding what the commitments call free.
 - **Verify the review's own claims the same way.** Every "withheld" or "described by role
   only" statement in the disclosure table is a claim about the seed; grep for each name
   (vendors, hostnames, people, places) before writing it down. A vocabulary that names a
@@ -322,6 +383,7 @@ author reads it before anything is published. It covers:
 - What was deliberately left out (incidental and private), so the author can pull more in.
 - Commitments marked `(inferred)` that the author should confirm, and the docs-vs-code
   disagreements where the seed followed the code.
+- Commitments marked `(unchecked)`, with a count. The self-check says nothing about these.
 - Self-check results, waivers, and known gaps (say plainly if the blind regrow wasn't run:
   the self-check shows the seed is *consistent* with the original, not that it's *enough*
   to build from).
