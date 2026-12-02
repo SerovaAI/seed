@@ -32,7 +32,9 @@ reveals. Your job is to extract what matters and leave behind what doesn't.
 
 - **Describe what, not how.** No copied code, no verbatim prompts, no file-by-file tour. The
   receiver should be free to use any stack. Interface shapes may be written in neutral
-  notation (JSON-ish, tables), never as source.
+  notation (JSON-ish, tables), never as source. That freedom covers the inside. What the
+  project produces for other systems is part of what it is, vendor names included: files in
+  a set format, calls to a named service, resources for a named platform. Keep those exactly.
 - **Idea and context first.** Most of the value is *why*: the problem, the principles, the
   non-goals, the decisions that were made the hard way. Prose carries this well.
 - **Pin what prose can't.** Interfaces, data shapes, invariants and must-nevers go in as
@@ -180,7 +182,10 @@ Three places the piles blur in practice:
   original's providers (`source: "gmail"`, `wa:` handles). Decide once: either generalise
   them everywhere — commitments, examples, vectors, adapter ops — or keep them everywhere
   and list them as disclosed in the review. Never say "rename to your own" in a commitment
-  and then assert the literal in a vector.
+  and then assert the literal in a vector. When the vendor-specific thing is the project's
+  output (a manifest for a named platform, a secret in a named manager), there is nothing to
+  generalise: keep it, list it as disclosed, and tell the author that the seed may be
+  shareable only inside their team.
 - **Settings names and stored data.** Usually incidental. When the rebuild will replace a
   running instance, they are what makes the swap possible: commit to the names and the
   data format, or say in the seed how existing configuration and data are carried over.
