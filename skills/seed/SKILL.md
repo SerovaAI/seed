@@ -87,8 +87,8 @@ areas work as a reading order when you go through the project alone:
 ### Record where docs and code disagree
 
 Keep an explicit list of every place the docs, tests, code and history disagree (a
-threshold, a level number, a rule the docs state but the code doesn't enforce). These are
-the most useful findings of the whole run. For each, note what each source says. Default to
+threshold, a level number, a rule the docs state but the code doesn't enforce). Each one
+decides what the seed says. For each, note what each source says. Default to
 the **code** as the truth of current behaviour, unless the project says otherwise, and
 carry the rest into Step 2 or the review.
 
@@ -430,8 +430,9 @@ author reads it before anything is published. It covers:
 - Self-check results, waivers, and known gaps (say plainly if the blind regrow wasn't run:
   the self-check shows the seed is *consistent* with the original, not that it's *enough*
   to build from).
-- **Findings about the project**: bugs, stale docs, and targets the project misses. These
-  surfaced during extraction, and the author will want them regardless of the seed.
+- **Findings about the project**, kept short: bugs and stale docs you came across, by
+  location. The job is the seed, not an audit. Don't go looking for these, and don't spend
+  time confirming or expanding them unless the author asks.
 - Sensitive material found in the repo itself (e.g. personal data committed in docs), by
   location.
 
@@ -447,5 +448,5 @@ when they choose). The copy keeps a nested repo out of the author's project. Nev
 before the review has been shown and the author has said yes.
 
 Finish by telling the author, in a few lines: what the seed covers, what the self-check
-showed, what needs their confirmation, any findings about their project, and that
-`seed/publish/` is complete and releasable as it stands.
+showed, what needs their confirmation, that a short list of findings is in the review, and
+that `seed/publish/` is complete and releasable as it stands.
