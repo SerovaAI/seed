@@ -32,7 +32,9 @@ reveals. Your job is to extract what matters and leave behind what doesn't.
 
 - **Describe what, not how.** No copied code, no verbatim prompts, no file-by-file tour. The
   receiver should be free to use any stack. Interface shapes may be written in neutral
-  notation (JSON-ish, tables), never as source.
+  notation (JSON-ish, tables), never as source. That freedom covers the inside. What the
+  project produces for other systems is part of what it is, vendor names included: files in
+  a set format, calls to a named service, resources for a named platform. Keep those exactly.
 - **Idea and context first.** Most of the value is *why*: the problem, the principles, the
   non-goals, the decisions that were made the hard way. Prose carries this well.
 - **Pin what prose can't.** Interfaces, data shapes, invariants and must-nevers go in as
@@ -66,9 +68,13 @@ Build understanding from, in rough order of value:
 - Build and deploy config — reveals the shell around the core (mobile wrapper, server,
   CLI) and what's incidental.
 
-For anything larger than a few thousand lines, if your agent can run subagents or parallel
-tasks, fan out read-only ones by area (otherwise work through the areas in turn), and
-have them report conclusions with `file:line` evidence, not file dumps. A split that works:
+Read the project yourself unless it is too large to read in one pass. Subagents multiply the
+cost: each re-reads what it needs, and you then have to check its report against the source.
+In one trial, five readers and three writers on a service of about 6,000 lines used well
+over a million tokens. For a project that does need them, tell the author first how many
+you plan to start and roughly what that costs, and get a yes. Then fan out read-only ones by
+area and have them report conclusions with `file:line` evidence, not file dumps. The same
+areas work as a reading order when you go through the project alone:
 
 - **Core rules** — the runtime behaviour, state model, invariants, and examples from tests.
 - **Data and quality** — the content or data model, pipelines, and what makes output good
@@ -81,8 +87,8 @@ have them report conclusions with `file:line` evidence, not file dumps. A split 
 ### Record where docs and code disagree
 
 Keep an explicit list of every place the docs, tests, code and history disagree (a
-threshold, a level number, a rule the docs state but the code doesn't enforce). These are
-the most useful findings of the whole run. For each, note what each source says. Default to
+threshold, a level number, a rule the docs state but the code doesn't enforce). Each one
+decides what the seed says. For each, note what each source says. Default to
 the **code** as the truth of current behaviour, unless the project says otherwise, and
 carry the rest into Step 2 or the review.
 
@@ -110,7 +116,22 @@ Record each answer with its evidence and a confidence level.
 Show the author a short summary of what you found (product, core vs. shell, proposed
 private list) so they can correct it at a glance. Then ask what the project couldn't answer.
 
-**There's no fixed number of questions; there's a bar.** Ask a question only if both hold:
+**Settle what "the same" means first.** Everything else in the seed hangs on it, and if you
+don't ask, whatever compares a rebuild with the original later decides it silently. Draft the
+answer from what you read and have the author confirm it:
+
+- **What is fixed**, because something outside the project depends on it: the inputs it
+  accepts, what it produces for other systems, stored data, names other systems read.
+- **What is free**: normally everything inside.
+- **Which differences don't count**: wording, generated ids, timestamps, timing, logs, how
+  often and in what order it reads.
+- **Which wins when the seed's prose and its checks disagree.** The default: the builder
+  follows the check and records the disagreement in its gap log.
+
+This becomes the first commitment in `COMMITMENTS.md`. The checks, and any comparison run
+later, use the same rule.
+
+**For the rest, there's no fixed number of questions; there's a bar.** Ask a question only if both hold:
 the project can't answer it, and the answer changes what the seed says. Everything that
 fails the bar becomes an `(inferred)` default in the review instead. Ask the questions
 together in one batch, most consequential first, using a structured question tool if your
@@ -161,7 +182,10 @@ Three places the piles blur in practice:
   original's providers (`source: "gmail"`, `wa:` handles). Decide once: either generalise
   them everywhere — commitments, examples, vectors, adapter ops — or keep them everywhere
   and list them as disclosed in the review. Never say "rename to your own" in a commitment
-  and then assert the literal in a vector.
+  and then assert the literal in a vector. When the vendor-specific thing is the project's
+  output (a manifest for a named platform, a secret in a named manager), there is nothing to
+  generalise: keep it, list it as disclosed, and tell the author that the seed may be
+  shareable only inside their team.
 - **Settings names and stored data.** Usually incidental. When the rebuild will replace a
   running instance, they are what makes the swap possible: commit to the names and the
   data format, or say in the seed how existing configuration and data are carried over.
@@ -187,6 +211,20 @@ seed/
     examples/      concrete behaviour, one file per area
     checks/        runnable or gradeable checks against any build
 ```
+
+### Keep it smaller than the code
+
+A seed larger than its source has stopped being the smaller thing to hand over. In one trial
+a seed written with no size limit came out larger than the code and tests it described.
+In the next, per-file word budgets cut the prose to about a third of that, for a slightly
+larger codebase; the scenarios then made up most of the seed's size.
+
+- Before writing, set a word budget for each prose file and a count for the scenarios, and
+  hold to them.
+- State each rule once. Prefer a table to a paragraph.
+- Give a constant once, as a default, not in every sentence that uses it.
+- Write scenarios for what the original's tests assert and for the behaviour most likely to
+  be rebuilt wrong. One scenario per rule is enough; don't enumerate every input.
 
 ### `README.md`
 
@@ -214,12 +252,14 @@ seed/
   `python3 checks/run.py --adapter "<your command>"`; an unimplemented op is a skip, not a
   failure; `checks/quality.md` is graded by a person or a model against real output;
   `checks/CHECKLIST.md` is ticked by hand against the running build; a pass is necessary,
-  not sufficient. Also say which names are the receiver's to choose (provider strings,
+  not sufficient. Say which wins when a check and the prose disagree. Also say which names are the receiver's to choose (provider strings,
   ids) and which are exact, so they don't rename a committed vocabulary or keep an
   incidental one.
 
 ### `COMMITMENTS.md`
 
+- Open with what "the same" means (settled in Step 2): what a rebuild must match, what it is
+  free to change, and which differences don't count.
 - Interfaces and data shapes in neutral notation, with exact names where names matter
   (vocabularies, flags, status values, file formats — the places independent builds
   invent incompatible variants).
@@ -287,8 +327,9 @@ Keep checks honest: *a failure is a real deviation; a pass is necessary, not suf
 
 ### Writing with subagents
 
-If your agent supports subagents, for a large seed split the writing by area (e.g. core rules + their checks; data + quality
-+ its checker). Give each subagent exact ownership of specific files, so no two write the
+Write the seed yourself by default; the rule from Step 1 applies here too, including asking
+the author first. For a seed too large for one writer, split the writing by area (e.g. core
+rules + their checks; data + quality + its checker). Give each subagent exact ownership of specific files, so no two write the
 same one; have them put shared sections as fragments in a scratch directory; then assemble
 `COMMITMENTS.md` and `ADAPTER.md` yourself. **After each subagent returns, verify that every
 file it reports writing actually exists at the expected path** and is non-empty. Give
@@ -384,11 +425,14 @@ author reads it before anything is published. It covers:
 - Commitments marked `(inferred)` that the author should confirm, and the docs-vs-code
   disagreements where the seed followed the code.
 - Commitments marked `(unchecked)`, with a count. The self-check says nothing about these.
+- The seed's size beside the size of the source and tests it describes, prose and checks
+  separately, and what is driving it.
 - Self-check results, waivers, and known gaps (say plainly if the blind regrow wasn't run:
   the self-check shows the seed is *consistent* with the original, not that it's *enough*
   to build from).
-- **Findings about the project**: bugs, stale docs, and targets the project misses. These
-  surfaced during extraction, and the author will want them regardless of the seed.
+- **Findings about the project**, kept short: bugs and stale docs you came across, by
+  location. The job is the seed, not an audit. Don't go looking for these, and don't spend
+  time confirming or expanding them unless the author asks.
 - Sensitive material found in the repo itself (e.g. personal data committed in docs), by
   location.
 
@@ -404,5 +448,5 @@ when they choose). The copy keeps a nested repo out of the author's project. Nev
 before the review has been shown and the author has said yes.
 
 Finish by telling the author, in a few lines: what the seed covers, what the self-check
-showed, what needs their confirmation, any findings about their project, and that
-`seed/publish/` is complete and releasable as it stands.
+showed, what needs their confirmation, that a short list of findings is in the review, and
+that `seed/publish/` is complete and releasable as it stands.
