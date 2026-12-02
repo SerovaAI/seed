@@ -114,7 +114,22 @@ Record each answer with its evidence and a confidence level.
 Show the author a short summary of what you found (product, core vs. shell, proposed
 private list) so they can correct it at a glance. Then ask what the project couldn't answer.
 
-**There's no fixed number of questions; there's a bar.** Ask a question only if both hold:
+**Settle what "the same" means first.** Everything else in the seed hangs on it, and if you
+don't ask, whatever compares a rebuild with the original later decides it silently. Draft the
+answer from what you read and have the author confirm it:
+
+- **What is fixed**, because something outside the project depends on it: the inputs it
+  accepts, what it produces for other systems, stored data, names other systems read.
+- **What is free**: normally everything inside.
+- **Which differences don't count**: wording, generated ids, timestamps, timing, logs, how
+  often and in what order it reads.
+- **Which wins when the seed's prose and its checks disagree.** The default: the builder
+  follows the check and records the disagreement in its gap log.
+
+This becomes the first commitment in `COMMITMENTS.md`. The checks, and any comparison run
+later, use the same rule.
+
+**For the rest, there's no fixed number of questions; there's a bar.** Ask a question only if both hold:
 the project can't answer it, and the answer changes what the seed says. Everything that
 fails the bar becomes an `(inferred)` default in the review instead. Ask the questions
 together in one batch, most consequential first, using a structured question tool if your
@@ -218,12 +233,14 @@ seed/
   `python3 checks/run.py --adapter "<your command>"`; an unimplemented op is a skip, not a
   failure; `checks/quality.md` is graded by a person or a model against real output;
   `checks/CHECKLIST.md` is ticked by hand against the running build; a pass is necessary,
-  not sufficient. Also say which names are the receiver's to choose (provider strings,
+  not sufficient. Say which wins when a check and the prose disagree. Also say which names are the receiver's to choose (provider strings,
   ids) and which are exact, so they don't rename a committed vocabulary or keep an
   incidental one.
 
 ### `COMMITMENTS.md`
 
+- Open with what "the same" means (settled in Step 2): what a rebuild must match, what it is
+  free to change, and which differences don't count.
 - Interfaces and data shapes in neutral notation, with exact names where names matter
   (vocabularies, flags, status values, file formats — the places independent builds
   invent incompatible variants).
