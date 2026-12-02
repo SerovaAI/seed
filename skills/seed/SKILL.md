@@ -320,9 +320,27 @@ or write it yourself from the evidence.
 4. **Optional blind regrow** (offer it; it costs time and tokens; needs subagent support, or
    a separate fresh agent session): start a fresh agent that
    may read *only* a copy of `seed/publish/` in an empty directory, has no web access to the original, and
-   builds the core stages in a different stack. Run the checks on it. Then look for gaps:
-   anything where the rebuild passes the checks but behaves differently from the original
-   is a missing commitment or example — add it and note what changed.
+   builds the core stages in a different stack. A builder running a different model from
+   the one that wrote the seed is the stronger test. Keep the copy it saw, its brief and
+   the original's commit: you will edit the seed afterwards, and without them nobody can
+   re-read the run.
+
+   Run the checks on the rebuild. A pass shows little, because the builder had the checks
+   while it built. To find the gaps, compare the rebuild with the original on probes the
+   seed didn't write:
+   - A second fresh agent writes the probes from the original's code and tests: inputs
+     only, no expected values. Of the seed it may read the check format and the adapter
+     contract, nothing else, and it invents its own fixture names. Ask for probes of
+     behaviour no test covers as well as replays of the tests.
+   - Write down what the comparison ignores (ids, timestamps, wording) before you run it.
+     Run every probe against the original twice and drop any that disagree with
+     themselves. Then run them against the original and the rebuild.
+   - Each difference is one of three things. **The seed said something untrue** → fix it.
+     **The seed was silent** → add a commitment, an example or a check, or say it's the
+     builder's choice. **The seed was right and the rebuild wrong** → add the check that
+     would have caught it.
+   - Report the probes of untested behaviour on their own. Replays of the original's
+     tests agree almost by construction when the seed's checks came from the same tests.
 
 **When a gap log comes back**, from the blind regrow or from a real receiver, treat it as the
 seed's bug list. Test each low-confidence guess against the original, then amend the seed:
