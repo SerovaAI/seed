@@ -219,6 +219,10 @@ seed/
 - **Must-never** list, each with a one-line reason.
 - Tag each commitment with its source (`test`, `code`, `docs`, `history`, `author`) and
   mark any you inferred without direct evidence as `(inferred)`.
+- Name the checks that assert each commitment, by id. A check proves one point of a
+  sentence, not its whole extent. Where a commitment says more than its checks assert, or
+  has no check at all, mark that part `(unchecked)`. Unchecked sentences are where a seed
+  is most often wrong about its own original, so keep them few.
 - Where the author withheld exact tuning, state it as a range or a relationship ("rises
   from about 5% at the easiest to about 30% at the hardest"), not as the exact value.
 - No paths, file names or function names from the original: the receiver never sees the
@@ -322,6 +326,7 @@ author reads it before anything is published. It covers:
 - What was deliberately left out (incidental and private), so the author can pull more in.
 - Commitments marked `(inferred)` that the author should confirm, and the docs-vs-code
   disagreements where the seed followed the code.
+- Commitments marked `(unchecked)`, with a count. The self-check says nothing about these.
 - Self-check results, waivers, and known gaps (say plainly if the blind regrow wasn't run:
   the self-check shows the seed is *consistent* with the original, not that it's *enough*
   to build from).
